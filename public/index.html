@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Улиточный кошелёк</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg"></div>
+
+  <div class="stage" data-panel="closed">
+    <div class="phone-frame">
+      <main class="wallet">
+
+        <header class="wallet-header">
+          <button class="profile-btn" id="profileOpen" aria-label="Профиль">
+            <span class="profile-icon">👤</span>
+            <span class="profile-label">Профиль</span>
+          </button>
+          <h1>Кошелёк</h1>
+          <button class="settings-btn" id="settingsOpen" aria-label="Настройки">
+            <span class="dots">•••</span>
+            <span class="gear">⚙</span>
+          </button>
+        </header>
+
+        <section class="snail-hero">
+          <img src="snail.png" alt="Улиточка" class="snail-img" id="snail" draggable="false">
+          <div class="snail-caption">+10 яблок за клик</div>
+        </section>
+
+        <section class="balance">
+          <div class="balance-label">Общий баланс</div>
+          <div class="balance-value">
+            <span class="currency">🍎</span><span id="coins">0</span>
+          </div>
+        </section>
+
+        <div class="actions">
+          <div class="action">
+            <div class="action-icon">↑</div>
+            <div class="action-label">Клик</div>
+          </div>
+          <div class="action">
+            <div class="action-icon">$</div>
+            <div class="action-label">Яблоки</div>
+          </div>
+          <div class="action">
+            <div class="action-icon">⇄</div>
+            <div class="action-label">Обмен</div>
+          </div>
+        </div>
+
+        <section class="asset-card">
+          <div class="asset-icon green">🍏</div>
+          <div class="asset-info">
+            <div class="asset-name">Яблочная ферма</div>
+            <div class="asset-sub">Скоро...</div>
+          </div>
+          <div class="asset-value">—</div>
+        </section>
+
+        <!-- Профиль -->
+        <section class="profile-view" id="profileView" hidden>
+          <div class="settings-header">
+            <button class="settings-back" id="profileClose">← Назад</button>
+            <div class="settings-title">Профиль</div>
+            <div class="header-spacer"></div>
+          </div>
+
+          <div class="profile-body">
+            <div class="space-profile-card">
+              <div class="space-avatar" id="spaceAvatar">👤</div>
+              <div class="space-info">
+                <div class="space-name" id="spaceName">Аккаунт SpaceTen</div>
+                <div class="space-sub" id="spaceSub">Не подключено</div>
+              </div>
+            </div>
+
+            <div class="settings-content">
+              <div class="settings-item">
+                <span>Время здесь</span>
+                <span class="settings-value" id="timeSpent">меньше минуты</span>
+              </div>
+              <div class="settings-item">
+                <span>Яблок собрано</span>
+                <span class="settings-value" id="profileApples">0 🍎</span>
+              </div>
+              <div class="settings-item">
+                <span>Крупнейшая транзакция</span>
+                <span class="settings-value" id="maxTx">0 🍎</span>
+              </div>
+              <div class="settings-item">
+                <span>Всего кликов</span>
+                <span class="settings-value" id="profileClicks">0</span>
+              </div>
+              <div class="settings-item">
+                <span>Клик за раз</span>
+                <span class="settings-value">+10 🍎</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Настройки -->
+        <section class="settings-view" id="settingsView" hidden>
+          <div class="settings-header">
+            <button class="settings-back" id="settingsClose">← Назад</button>
+            <div class="settings-title">Настройки</div>
+            <div class="header-spacer"></div>
+          </div>
+
+          <div class="settings-content">
+            <div class="settings-item">
+              <span>Улиточка</span>
+              <span class="settings-value">+10 🍎 / клик</span>
+            </div>
+            <div class="settings-item">
+              <span>Всего кликов</span>
+              <span class="settings-value" id="totalClicks">0</span>
+            </div>
+          </div>
+
+          <div class="settings-footer">
+            <button class="danger-btn" id="reset">Сбросить прогресс</button>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Транзакции (изначально свёрнуты) -->
+    <aside class="tx-panel" id="txPanel" data-open="false">
+      <button class="tx-handle" id="txToggle" aria-label="Свернуть или развернуть транзакции">
+        <span class="tx-handle-text">ТРАНЗАКЦИИ</span>
+        <span class="tx-handle-arrow" id="txArrow">›</span>
+      </button>
+
+      <div class="tx-body">
+        <div class="tx-title">История операций</div>
+        <div class="tx-list" id="history"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Подтверждение сброса -->
+  <div class="modal-overlay" id="resetModal" hidden>
+    <div class="modal">
+      <div class="modal-title">Сбросить прогресс?</div>
+      <div class="modal-text">Монеты, статистика и история операций будут удалены. Это действие нельзя отменить.</div>
+      <div class="modal-actions">
+        <button class="modal-btn cancel-btn" id="resetCancel">Отмена</button>
+        <button class="modal-btn confirm-btn" id="resetConfirm">Сбросить</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
