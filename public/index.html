@@ -43,10 +43,10 @@
         </section>
 
         <div class="actions">
-          <div class="action">
-            <div class="action-icon">↑</div>
-            <div class="action-label">Клик</div>
-          </div>
+          <button class="action shop-action" id="shopOpen" type="button">
+            <span class="action-icon">↑</span>
+            <span class="action-label">Улучшения</span>
+          </button>
           <div class="action">
             <div class="action-icon">$</div>
             <div class="action-label">Яблоки</div>
@@ -106,6 +106,35 @@
               </div>
             </div>
           </div>
+        </section>
+
+        <!-- Магазин улучшений -->
+        <section class="shop-view" id="shopView" hidden>
+          <div class="settings-header">
+            <button class="settings-back" id="shopClose">← Назад</button>
+            <div class="settings-title">Улучшения</div>
+            <div class="header-spacer"></div>
+          </div>
+          <div class="shop-balance">Баланс: <span id="shopCoins">0</span> 🍎</div>
+          <div class="shop-list">
+            <article class="upgrade-card">
+              <div class="upgrade-icon">💪</div><div class="upgrade-info"><div class="upgrade-name">Сильный клик</div><div class="upgrade-desc">Больше яблок за каждое нажатие. Уровень: <span id="clickLevel">0</span></div><div class="upgrade-desc">+5 🍎 к силе клика</div></div>
+              <button class="buy-btn" id="buyClick">50 🍎</button>
+            </article>
+            <article class="upgrade-card">
+              <div class="upgrade-icon">🤖</div><div class="upgrade-info"><div class="upgrade-name">Автокликер</div><div class="upgrade-desc" id="autoStatus">Автоматически собирает яблоки каждую секунду</div></div>
+              <button class="buy-btn" id="buyAuto">250 🍎</button>
+            </article>
+            <article class="upgrade-card">
+              <div class="upgrade-icon">⚡</div><div class="upgrade-info"><div class="upgrade-name">Скорость автокликера</div><div class="upgrade-desc">Уровень: <span id="autoLevel">0</span> · +1 🍎/сек за уровень</div></div>
+              <button class="buy-btn" id="buyAutoLevel">120 🍎</button>
+            </article>
+            <article class="upgrade-card">
+              <div class="upgrade-icon">🌱</div><div class="upgrade-info"><div class="upgrade-name">Яблочная ферма</div><div class="upgrade-desc">Уровень: <span id="farmLevel">0</span> · +1 🍎/сек за уровень</div></div>
+              <button class="buy-btn" id="buyFarm">100 🍎</button>
+            </article>
+          </div>
+          <div class="shop-income" id="shopIncome">Пассивный доход: 0 🍎/сек</div>
         </section>
 
         <!-- Настройки -->

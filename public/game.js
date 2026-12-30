@@ -36,6 +36,59 @@ const resetModal = document.getElementById('resetModal');
 const resetCancelBtn = document.getElementById('resetCancel');
 const resetConfirmBtn = document.getElementById('resetConfirm');
 
+const shopView = document.getElementById('shopView');
+const shopOpenBtn = document.getElementById('shopOpen');
+const shopCloseBtn = document.getElementById('shopClose');
+const shopCoinsEl = document.getElementById('shopCoins');
+const clickLevelEl = document.getElementById('clickLevel');
+const autoLevelEl = document.getElementById('autoLevel');
+const farmLevelEl = document.getElementById('farmLevel');
+const autoStatusEl = document.getElementById('autoStatus');
+const shopIncomeEl = document.getElementById('shopIncome');
+const buyClickBtn = document.getElementById('buyClick');
+const buyAutoBtn = document.getElementById('buyAuto');
+const buyAutoLevelBtn = document.getElementById('buyAutoLevel');
+const buyFarmBtn = document.getElementById('buyFarm');
+const UPGRADES_KEY = 'snail-wallet-upgrades';
+let upgrades = JSON.parse(localStorage.getItem(UPGRADES_KEY) || '{"click":0,"auto":false,"autoLevel":0,"farm":0}');
+upgrades = { click: Number(upgrades.click)||0, auto: Boolean(upgrades.auto), autoLevel: Number(upgrades.autoLevel)||0, farm: Number(upgrades.farm)||0 };
+const price = (base, level, factor) => Math.floor(base * Math.pow(factor, level));
+const clickPower = () => COINS_PER_CLICK + upgrades.click * 5;
+const passiveIncome = () => (upgrades.auto ? 1 + upgrades.autoLevel : 0) + upgrades.farm;
+function saveUpgrades() { localStorage.setItem(UPGRADES_KEY, JSON.stringify(upgrades)); }
+function purchase(cost, apply) {
+  if (coins < cost) return;
+  coins -= cost; apply(); save(); saveUpgrades(); renderCoins(); renderProfile(); renderShop();
+}
+function renderShop() {
+  if (!shopView) return;
+  const clickCost = price(50, upgrades.click, 1.65);
+  const autoCost = 250;
+  const autoLevelCost = price(120, upgrades.autoLevel, 1.7);
+  const farmCost = price(100, upgrades.farm, 1.7);
+  shopCoinsEl.textContent = coins;
+  clickLevelEl.textContent = upgrades.click;
+  autoLevelEl.textContent = upgrades.autoLevel;
+  farmLevelEl.textContent = upgrades.farm;
+  autoStatusEl.textContent = upgrades.auto ? 'Куплен · работает автоматически' : 'Открывает автоматический сбор яблок';
+  buyClickBtn.textContent = clickCost + ' 🍎'; buyClickBtn.disabled = coins < clickCost;
+  buyAutoBtn.textContent = upgrades.auto ? 'Куплен' : autoCost + ' 🍎'; buyAutoBtn.disabled = upgrades.auto || coins < autoCost;
+  buyAutoLevelBtn.textContent = upgrades.auto ? autoLevelCost + ' 🍎' : 'Сначала купи'; buyAutoLevelBtn.disabled = !upgrades.auto || coins < autoLevelCost;
+  buyFarmBtn.textContent = farmCost + ' 🍎'; buyFarmBtn.disabled = coins < farmCost;
+  shopIncomeEl.textContent = 'Пассивный доход: ' + passiveIncome() + ' 🍎/сек';
+}
+function setShopOpen(open) {
+  shopView.hidden = !open;
+  if (open) { settingsView.hidden = true; profileView.hidden = true; renderShop(); }
+}
+shopOpenBtn.addEventListener('click', () => setShopOpen(true));
+shopCloseBtn.addEventListener('click', () => setShopOpen(false));
+buyClickBtn.addEventListener('click', () => purchase(price(50, upgrades.click, 1.65), () => upgrades.click++));
+buyAutoBtn.addEventListener('click', () => purchase(250, () => { upgrades.auto = true; }));
+buyAutoLevelBtn.addEventListener('click', () => purchase(price(120, upgrades.autoLevel, 1.7), () => upgrades.autoLevel++));
+buyFarmBtn.addEventListener('click', () => purchase(price(100, upgrades.farm, 1.7), () => upgrades.farm++));
+
+
 let coins = Number(localStorage.getItem(STORAGE_KEY)) || 0;
 let history = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
 let totalClicks = Number(localStorage.getItem(CLICKS_KEY)) || 0;
@@ -53,6 +106,7 @@ function save() {
 
 function renderCoins() {
   coinsEl.textContent = coins;
+  if (shopView && !shopView.hidden) renderShop();
 }
 
 function formatTime(minutes) {
@@ -117,14 +171,14 @@ function floatText(text, x, y) {
 
 /* Клик по улитке */
 snailEl.addEventListener('click', (e) => {
-  coins += COINS_PER_CLICK;
+  coins += clickPower();
   totalClicks += 1;
   renderCoins();
   renderProfile();
-  addHistory('Улиточка', COINS_PER_CLICK);
+  addHistory('Улиточка', clickPower());
   renderHistory();
   save();
-  floatText(`+${COINS_PER_CLICK}`, e.clientX, e.clientY - 20);
+  floatText(`+${clickPower()}`, e.clientX, e.clientY - 20);
 });
 
 /* Настройки */
@@ -168,6 +222,8 @@ resetConfirmBtn.addEventListener('click', () => {
   totalClicks = 0;
   timeSpent = 0;
   maxTx = 0;
+  upgrades = { click: 0, auto: false, autoLevel: 0, farm: 0 };
+  localStorage.removeItem(UPGRADES_KEY);
   renderCoins();
   renderHistory();
   renderProfile();
@@ -194,6 +250,22 @@ setInterval(() => {
   localStorage.setItem(TIME_KEY, String(timeSpent));
   if (!profileView.hidden) renderProfile();
 }, 60000);
+
+/* Пассивный доход: начисляется только пока игра открыта */
+let passiveBuffer = 0;
+setInterval(() => {
+  const income = passiveIncome();
+  if (!income) return;
+  coins += income;
+  passiveBuffer += income;
+  renderCoins();
+  if (passiveBuffer >= 10) {
+    addHistory('Автосбор', passiveBuffer);
+    passiveBuffer = 0;
+    renderHistory();
+  }
+  save();
+}, 1000);
 
 /* Инициализация */
 setPanelOpen(false);
