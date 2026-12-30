@@ -4,6 +4,7 @@ import session from 'express-session';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { SpaceTen } from './spaceten-sdk.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -11,6 +12,7 @@ const PORT = Number(process.env.PORT || 3000);
 const DATA_DIR = path.join(__dirname, 'data');
 
 app.disable('x-powered-by');
+app.set('trust proxy', 1);
 app.use(express.json({ limit: '100kb' }));
 app.use(session({
   name: 'snail.sid',
@@ -24,6 +26,22 @@ app.use(session({
     maxAge: 1000 * 60 * 60 * 24 * 30
   }
 }));
+
+const hasSpaceTenConfig = Boolean(
+  process.env.SPACETEN_ORIGIN &&
+  process.env.SPACETEN_CLIENT_ID &&
+  process.env.SPACETEN_CLIENT_SECRET &&
+  process.env.SPACETEN_REDIRECT_URI
+);
+
+const spaceTen = hasSpaceTenConfig
+  ? new SpaceTen({
+      origin: process.env.SPACETEN_ORIGIN,
+      clientId: process.env.SPACETEN_CLIENT_ID,
+      clientSecret: process.env.SPACETEN_CLIENT_SECRET,
+      redirectUri: process.env.SPACETEN_REDIRECT_URI
+    })
+  : null;
 
 await fs.mkdir(DATA_DIR, { recursive: true });
 const emptyGame = () => ({ coins: 0, totalClicks: 0, timeSpent: 0, maxTx: 0, history: [] });
