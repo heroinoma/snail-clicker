@@ -683,3 +683,38 @@ body {
   }
   .tx-panel { width: 240px; }
 }
+
+/* Магазин улучшений */
+.shop-action { border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.shop-action .action-icon { border: 0; }
+.shop-view {
+  position: absolute; inset: 0; z-index: 12; padding: 20px 18px 24px;
+  display: flex; flex-direction: column; gap: 12px; overflow-y: auto;
+  background: rgba(20, 26, 48, 0.88); backdrop-filter: blur(26px) saturate(140%);
+  -webkit-backdrop-filter: blur(26px) saturate(140%); border-radius: 36px;
+}
+.shop-view[hidden] { display: none; }
+.shop-balance, .shop-income { text-align: center; color: rgba(255,255,255,.65); font-size: .85rem; letter-spacing: .5px; }
+.shop-balance span { color: #7cc4ff; font-weight: 700; }
+.shop-list { display: flex; flex-direction: column; gap: 10px; }
+.upgrade-card {
+  display: flex; align-items: center; gap: 10px; padding: 11px;
+  border-radius: 16px; background: rgba(255,255,255,.055);
+  border: 1px solid rgba(124,196,255,.13);
+}
+.upgrade-icon { width: 40px; height: 40px; flex-shrink: 0; display: grid; place-items: center;
+  border-radius: 12px; background: rgba(124,196,255,.12); font-size: 1.25rem; }
+.upgrade-info { flex: 1; min-width: 0; }
+.upgrade-name { font-size: .88rem; font-weight: 600; text-transform: uppercase; }
+.upgrade-desc { color: rgba(255,255,255,.55); font-size: .68rem; line-height: 1.35; margin-top: 3px; }
+.buy-btn {
+  flex-shrink: 0; border: 1px solid rgba(124,196,255,.35); border-radius: 10px;
+  background: rgba(47,128,237,.2); color: #a8d8ff; padding: 8px 9px;
+  font: 600 .76rem 'Oswald',sans-serif; cursor: pointer;
+}
+.buy-btn:disabled { opacity: .38; cursor: not-allowed; }
+.shop-income { margin-top: auto; padding: 10px; border-radius: 12px; background: rgba(124,196,255,.08); }
+@media (max-height: 700px) {
+  .shop-view { padding-top: 14px; gap: 8px; }
+  .upgrade-card { padding: 8px; }
+}
